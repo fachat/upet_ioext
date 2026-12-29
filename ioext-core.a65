@@ -75,6 +75,10 @@ secnd	jsr uart2_rx
 	ldx #2
 	.byt $2c
 ok1	ldx #1
+	; a NUL is not a key, but noise or a break on the RX line (e.g. on
+	; power-up). It must not select this UART as the boot console
+	cmp #0
+	beq noboot
 	jsr ascii2petscii
 	stx actdev
 ret	rts
@@ -104,6 +108,12 @@ first
 
 check	cpy #E_FULL
 	bne done
+	; The send buffer is full, and we are called with interrupts disabled.
+	; Only wait when the other side is ready to receive, otherwise drop the
+	; character, as we would wait forever when nothing is connected
+	; (XR still has the UART offset from uartX_tx)
+	jsr uart_ready
+	bcc done
 	pla
 	ldx actdev
 	bra retry

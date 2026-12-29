@@ -41,7 +41,9 @@ chkinput
 	bcs in_ioext
 	plp
 	plx
-	jmp $f2b3
+	; not to $f2b3: plp has restored the caller's flags, so the CMP #$04
+	; at $f2b1 needs to be done, or else an UNTALK may be sent by mistake
+	jmp $f2b1
 clrch_exit
 	plp
 	plx

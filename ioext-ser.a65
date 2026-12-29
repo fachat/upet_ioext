@@ -35,6 +35,14 @@ UARTDIFF	=UART2-UART1
 &uart_irq 
 	jmp devirq
 
+	; check if the other side is ready to receive, i.e. CTS and DSR are active
+	; x is 0/UARTDIFF, returns C=1 when ready. Preserves x and y
+&uart_ready
+	lda UARTBASE + UART_MSR,x
+	and #%00110000
+	cmp #%00110000
+	rts
+
 	;---------------------------------
 	; setup the RS232
 	; 
